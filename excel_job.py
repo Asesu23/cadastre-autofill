@@ -2,6 +2,8 @@ import keyboard
 import openpyxl
 import pyautogui
 
+from engine import NotFound
+
 
 def run(control, path, nf, nl, cl):
     nl = nl + 1
@@ -32,9 +34,11 @@ def run(control, path, nf, nl, cl):
         here()
         pyautogui.click(1025, 404)
         tm_sl()
+        found = False
         for i in range(1, cl):
             cell_value = sheet.cell(row=i, column=3).value
             if cell_value == i3:
+                found = True
                 cell_valuer = sheet.cell(row=i, column=3).row
                 cell_valuec = sheet.cell(row=i, column=3).column
                 cell_valuec = cell_valuec + 3
@@ -51,6 +55,8 @@ def run(control, path, nf, nl, cl):
                 cell_value = str(cell_value)
                 cell_pgr = cell_value[0]
                 cell_pgr = '0,' + cell_pgr
+        if not found:
+            raise NotFound(f"Квартира {i3} не найдена в таблице. Проверьте номер и последнюю строку поиска.")
         keyboard.write(cell_a)
         tm_sl()
         here()

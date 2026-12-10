@@ -8,6 +8,10 @@ class Stopped(Exception):
     pass
 
 
+class NotFound(Exception):
+    pass
+
+
 class Control:
     def __init__(self, report):
         self.report = report

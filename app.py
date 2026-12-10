@@ -11,10 +11,10 @@ import pyautogui
 import excel_job
 import plan_job
 import updater
-from engine import Control, Stopped
+from engine import Control, NotFound, Stopped
 from version import VERSION
 
-DEFAULT_PATH = "C:\\Juliya\\Desktop\\mega\\excel_files\\w.xlsx"
+DEFAULT_PATH = ""
 
 TABS = [
     ("excel", "Данные квартир", excel_job, [
@@ -58,7 +58,7 @@ class App:
         self.settings = load_settings()
         self.vars = {}
 
-        root.title("Помощник кадастрового инженера" if VERSION == "dev" else f"Помощник кадастрового инженера ({VERSION})")
+        root.title("Помощник кадастрового инженера")
         root.resizable(False, False)
 
         frame = ttk.Frame(root, padding=12)
@@ -97,8 +97,12 @@ class App:
         self.stop_button = ttk.Button(buttons, text="Остановить", command=self.stop, state="disabled")
         self.stop_button.pack(side="left", padx=8)
 
+        footer = ttk.Frame(frame)
+        footer.grid(row=5, column=0, columnspan=2, sticky="we", pady=(10, 0))
         self.status = tk.StringVar(value="Готов к работе")
-        ttk.Label(frame, textvariable=self.status, foreground="#444").grid(row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Label(footer, textvariable=self.status, foreground="#444").pack(side="left")
+        version = "dev" if VERSION == "dev" else f"v{VERSION}"
+        ttk.Label(footer, text=f"Версия {version}", foreground="#888").pack(side="right")
 
         if updater.can_update():
             self.start_button.state(["disabled"])
@@ -140,7 +144,7 @@ class App:
     def start(self):
         key, title, module, fields = TABS[self.notebook.index(self.notebook.select())]
         path = self.path.get().strip()
-        if not Path(path).is_file():
+        if not path or not Path(path).is_file():
             messagebox.showerror("Ошибка", "Файл Excel не найден. Выберите его кнопкой «Обзор...»")
             return
         try:
@@ -172,6 +176,8 @@ class App:
             self.events.put(("done", "Готово"))
         except Stopped:
             self.events.put(("done", "Остановлено"))
+        except NotFound as error:
+            self.events.put(("error", str(error)))
         except pyautogui.FailSafeException:
             self.events.put(("done", "Остановлено: курсор ушёл в угол экрана"))
         except (NameError, UnboundLocalError):
