@@ -10,7 +10,9 @@ import pyautogui
 
 import excel_job
 import plan_job
+import updater
 from engine import Control, Stopped
+from version import VERSION
 
 DEFAULT_PATH = "C:\\Juliya\\Desktop\\mega\\excel_files\\w.xlsx"
 
@@ -56,7 +58,7 @@ class App:
         self.settings = load_settings()
         self.vars = {}
 
-        root.title("Помощник кадастрового инженера")
+        root.title("Помощник кадастрового инженера" if VERSION == "dev" else f"Помощник кадастрового инженера ({VERSION})")
         root.resizable(False, False)
 
         frame = ttk.Frame(root, padding=12)
@@ -98,7 +100,19 @@ class App:
         self.status = tk.StringVar(value="Готов к работе")
         ttk.Label(frame, textvariable=self.status, foreground="#444").grid(row=5, column=0, columnspan=2, sticky="w", pady=(10, 0))
 
+        if updater.can_update():
+            self.start_button.state(["disabled"])
+            self.status.set("Проверяю обновления...")
+            threading.Thread(target=self.check_updates, daemon=True).start()
+
         root.after(100, self.poll)
+
+    def check_updates(self):
+        try:
+            updater.run(lambda text: self.events.put(("status", text)))
+        except Exception:
+            pass
+        self.events.put(("ready", "Готов к работе"))
 
     def browse(self):
         chosen = filedialog.askopenfilename(
@@ -172,6 +186,8 @@ class App:
                 self.status.set(text)
                 if kind in ("done", "error"):
                     self.finish(kind, text)
+                elif kind == "ready":
+                    self.start_button.state(["!disabled"])
         except queue.Empty:
             pass
         self.root.after(100, self.poll)
