@@ -19,7 +19,7 @@ class Control:
     def __enter__(self):
         self.removers.append(keyboard.add_hotkey('Ctrl + 2', self.stop))
         self.removers.append(keyboard.add_hotkey('Ctrl + 9', self.pause))
-        self.removers.append(keyboard.add_hotkey('Ctrl + ]', self.resume))
+        self.removers.append(keyboard.add_hotkey('Ctrl + 0', self.resume))
         return self
 
     def __exit__(self, exc_type, exc, traceback):
@@ -34,7 +34,7 @@ class Control:
 
     def pause(self):
         self.run_event.clear()
-        self.report("Пауза. Ctrl + ] чтобы продолжить")
+        self.report("Пауза. Ctrl + 0 чтобы продолжить")
 
     def resume(self):
         self.run_event.set()
