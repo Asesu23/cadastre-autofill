@@ -150,10 +150,7 @@ class AccessStore:
                 for r in _rows(cursor)
                 if id_key(r["ID"])
             }
-            cursor.execute(
-                "SELECT ID, OKS_ID, Nn, Flat_Number, Flat_Type, Flat_Name, "
-                "Cadastral_Number, Location_ID FROM Flats"
-            )
+            cursor.execute("SELECT ID, OKS_ID, Nn, Location_ID FROM Flats")
             flat_rows = _rows(cursor)
             oks_location: dict[int, Any] = {}
             try:
@@ -187,10 +184,6 @@ class AccessStore:
                     flat_id=_int(r["ID"]) or 0,
                     oks_id=oks_id,
                     nn=_int(r["Nn"]),
-                    number=_text(r["Flat_Number"]),
-                    name=_text(r["Flat_Name"]),
-                    flat_type=r["Flat_Type"],
-                    cadastral_number=_text(r["Cadastral_Number"]),
                     location_id=location_id,
                     location=location,
                     parent_location=locations.get(id_key(parent_id)),

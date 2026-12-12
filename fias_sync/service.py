@@ -72,7 +72,6 @@ def _row_for(flat: FlatRow) -> ResultRow:
     return ResultRow(
         flat_id=flat.flat_id,
         number=display_number(flat),
-        name=flat.name,
         location_id=flat.location_id,
         current_guid=location.code_fias if location else "",
         found_guid="",
@@ -123,7 +122,7 @@ class SyncService:
                 continue
             number, kind = flat_number_and_kind(flat)
             if not number:
-                _skip(row, "Не удалось определить номер помещения")
+                _skip(row, "В адресе помещения не заполнен номер квартиры")
                 continue
             row.note = query.source_note
             key = query.group_key()
@@ -265,14 +264,6 @@ def plan_updates(rows: list[ResultRow], options: SyncOptions) -> list[LocationUp
     updates: list[LocationUpdate] = []
     for group in candidates.values():
         location_id = group[0].location_id
-        targets = {(r.found_guid, r.found_index, r.found_oktmo) for r in group}
-        if len(targets) > 1:
-            for row in group:
-                row.note = (
-                    f"Один адрес (Locations.ID={location_id}) привязан к нескольким "
-                    "помещениям с разными GUID, запись пропущена"
-                )
-            continue
         row = group[0]
         new: dict[str, str] = {}
         old: dict[str, str] = {}

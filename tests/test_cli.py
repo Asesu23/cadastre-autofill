@@ -59,7 +59,7 @@ def test_report_layout(project):
     assert workbook.sheetnames == ["Помещения", "Сводка", "Дома"]
     sheet = workbook["Помещения"]
     assert [c.value for c in sheet[1]] == list(FLAT_HEADERS)
-    statuses = {sheet.cell(row=r, column=1).value: sheet.cell(row=r, column=6).value for r in (2, 3)}
+    statuses = {sheet.cell(row=r, column=1).value: sheet.cell(row=r, column=5).value for r in (2, 3)}
     assert statuses == {1: "Не совпадает", 2: "Пусто в проекте"}
 
 

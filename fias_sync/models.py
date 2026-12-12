@@ -73,10 +73,6 @@ class FlatRow:
     flat_id: int
     oks_id: int | None
     nn: int | None
-    number: str
-    name: str
-    flat_type: Any
-    cadastral_number: str
     location_id: Any
     location: LocationRow | None = None
     parent_location: LocationRow | None = None
@@ -170,7 +166,6 @@ class FiasFlat:
 class ResultRow:
     flat_id: int
     number: str
-    name: str
     location_id: Any
     current_guid: str
     found_guid: str

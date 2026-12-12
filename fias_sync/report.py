@@ -44,7 +44,6 @@ STATUS_FILLS = {
 FLAT_HEADERS = (
     "ID помещения",
     "Номер в проекте",
-    "Наименование",
     "Текущий ФИАС в проекте",
     "Актуальный ФИАС с сайта",
     "Статус",
@@ -58,7 +57,7 @@ FLAT_HEADERS = (
     "Комментарий",
 )
 
-FLAT_WIDTHS = (13, 16, 30, 40, 40, 22, 16, 11, 16, 16, 60, 11, 16, 50)
+FLAT_WIDTHS = (13, 16, 40, 40, 22, 16, 11, 16, 16, 60, 11, 16, 50)
 
 HOUSE_HEADERS = ("Адрес из проекта", "Помещений", "Найденный дом", "GUID дома", "Источник", "Индекс")
 HOUSE_WIDTHS = (60, 11, 60, 40, 11, 11)
@@ -93,7 +92,6 @@ def build_report(
             [
                 row.flat_id,
                 row.number,
-                row.name,
                 row.current_guid,
                 row.found_guid,
                 row.status,
@@ -109,9 +107,9 @@ def build_report(
         )
     _style_header(flats, FLAT_WIDTHS)
     for excel_row in flats.iter_rows(min_row=2):
-        fill = STATUS_FILLS.get(excel_row[5].value)
+        fill = STATUS_FILLS.get(excel_row[4].value)
         if fill:
-            excel_row[5].fill = PatternFill("solid", fgColor=fill)
+            excel_row[4].fill = PatternFill("solid", fgColor=fill)
         for cell in excel_row:
             cell.number_format = "@"
         excel_row[0].number_format = "0"

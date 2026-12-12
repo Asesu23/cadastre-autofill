@@ -101,8 +101,6 @@ def _house_guid(parent: LocationRow | None) -> str:
 
 
 def display_number(flat: FlatRow) -> str:
-    if flat.number:
-        return flat.number
     location = flat.location
     if location is None:
         return ""
@@ -113,11 +111,8 @@ def flat_number_and_kind(flat: FlatRow) -> tuple[str, str | None]:
     location = flat.location
     apartment_value = location.get("Apartment_Value") if location else ""
     apartment_type = location.get("Apartment_Type") if location else ""
-    raw_number = apartment_value or flat.number
-    number = normalize_flat_number(raw_number)
-    if not number and flat.number:
-        number = normalize_flat_number(flat.number)
-    kind = detect_kind(apartment_type, flat.number)
+    number = normalize_flat_number(apartment_value)
+    kind = detect_kind(apartment_type, apartment_value)
     return number, kind
 
 

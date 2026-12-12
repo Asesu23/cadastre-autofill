@@ -101,21 +101,33 @@ def test_no_index_option_and_oktmo_option(make_store):
 
 
 def test_flat_number_formats_match(make_store):
+    def apartment(location_id, kind, value):
+        return {**house_location(location_id, value), "Apartment_Type": kind}
+
     store = make_store(
         flats=[
-            {"id": 1, "number": "кв. 7", "location": 11},
-            {"id": 2, "number": "помещение 8", "location": 12},
-            {"id": 3, "number": "09", "location": 13},
+            {"id": 1, "number": "0", "location": 11},
+            {"id": 2, "number": "0", "location": 12},
+            {"id": 3, "number": "0", "location": 13},
         ],
         locations=[
-            {**house_location(11, ""), "Apartment_Value": None},
-            {**house_location(12, ""), "Apartment_Value": None},
-            {**house_location(13, ""), "Apartment_Value": None},
+            apartment(11, "кв.", "7"),
+            apartment(12, "Квартира", "кв 8"),
+            apartment(13, "помещ.", "09"),
         ],
     )
-    provider = FakeProvider(flats=[("7", "g7", "кв."), ("8", "g8", "кв."), ("9", "g9", "кв.")])
+    provider = FakeProvider(flats=[("7", "g7", "кв."), ("8", "g8", "кв."), ("9", "g9", "помещ.")])
     outcome = run(store, provider)
     assert [r.found_guid for r in outcome.rows] == ["g7", "g8", "g9"]
+
+
+def test_numeric_flat_number_column_is_ignored(make_store):
+    store = make_store(
+        flats=[{"id": 1, "number": "0", "location": 11}],
+        locations=[{**house_location(11, ""), "Apartment_Value": None, "Apartment_Type": None}],
+    )
+    row = run(store, FakeProvider(flats=[("1", "g1", "кв.")])).rows[0]
+    assert row.status == STATUS_SKIPPED and "номер квартиры" in row.note
 
 
 def test_house_not_found_and_error_statuses(make_store):
@@ -156,17 +168,17 @@ def test_ambiguous_number_is_not_updated(make_store):
     assert outcome.updates == []
 
 
-def test_shared_location_with_conflicting_targets_is_skipped(make_store):
+def test_flats_sharing_one_address_produce_single_update(make_store):
     store = make_store(
         flats=[
-            {"id": 1, "number": "кв 1", "location": 11},
-            {"id": 2, "number": "кв 2", "location": 11},
+            {"id": 1, "number": "0", "location": 11},
+            {"id": 2, "number": "0", "location": 11},
         ],
-        locations=[{**house_location(11, ""), "Apartment_Value": None}],
+        locations=[house_location(11, "1")],
     )
-    outcome = run(store, FakeProvider(flats=[("1", "g1", "кв."), ("2", "g2", "кв.")]))
-    assert outcome.updates == []
-    assert all("Locations.ID=11" in r.note for r in outcome.rows)
+    outcome = run(store, FakeProvider(flats=[("1", "g1", "кв.")]))
+    assert len(outcome.updates) == 1
+    assert outcome.updates[0].flat_ids == [1, 2]
 
 
 def test_fallback_to_second_provider_for_leftovers(make_store):
