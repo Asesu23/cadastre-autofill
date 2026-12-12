@@ -12,9 +12,14 @@ class NotFound(Exception):
     pass
 
 
+class JobError(Exception):
+    pass
+
+
 class Control:
-    def __init__(self, report):
+    def __init__(self, report, ask=None):
         self.report = report
+        self.ask = ask
         self.stop_event = threading.Event()
         self.run_event = threading.Event()
         self.run_event.set()
@@ -48,6 +53,18 @@ class Control:
         self.run_event.wait()
         if self.stop_event.is_set():
             raise Stopped()
+
+    def stopped(self):
+        self.run_event.wait()
+        return self.stop_event.is_set()
+
+    def confirm(self, text):
+        self.check()
+        if self.ask is None:
+            return False
+        answer = self.ask(text)
+        self.check()
+        return answer
 
     def sleep(self, seconds):
         self.check()

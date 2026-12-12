@@ -5,3 +5,9 @@ dist/
 settings.json
 *.xlsx
 *.rar
+*.mdb
+*.ldb
+.pytest_cache/
+fias_changes_*.csv
+fias_http_debug.log
+fias_probe.log

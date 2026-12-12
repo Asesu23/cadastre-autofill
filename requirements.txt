@@ -1,3 +1,6 @@
 openpyxl
 pyautogui
 keyboard
+pyodbc
+requests
+truststore
